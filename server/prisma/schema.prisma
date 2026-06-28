@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+
+  nama       String
+  username   String   @unique
+  password   String
+  role       String   @default("ADMIN")
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Paket {
+  id        Int @id @default(autoincrement())
+  nama      String
+  harga     Int
+
+  pelanggan Pelanggan[]   // ⬅️ ini wajib (balikan relasi)
+
+  createdAt DateTime @default(now())
+}
+
+model Pelanggan {
+  id        Int    @id @default(autoincrement())
+  nama      String
+  alamat    String
+  noHp      String
+  email     String?
+
+  paketId   Int
+  paket     Paket @relation(fields: [paketId], references: [id])
+
+  status    String @default("aktif")
+  createdAt DateTime @default(now())
+
+  tagihan   Tagihan[]
+}
+
+model Tagihan {
+  id           Int        @id @default(autoincrement())
+  pelangganId  Int
+  bulan        String
+  tahun        Int
+  jatuhTempo   DateTime
+  total        Int
+  status       String     @default("BELUM BAYAR")
+
+  pelanggan    Pelanggan  @relation(fields: [pelangganId], references: [id])
+
+  pembayaran   Pembayaran[]   // 🔥 INI WAJIB TAMBAH
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Pembayaran {
+  id         Int      @id @default(autoincrement())
+
+  tagihanId  Int
+  tagihan    Tagihan  @relation(fields: [tagihanId], references: [id])
+
+  jumlah     Int
+  metode     String?
+  tanggal    DateTime @default(now())
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
