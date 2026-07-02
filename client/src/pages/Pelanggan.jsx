@@ -5,16 +5,29 @@ import { useNavigate } from "react-router-dom";
 
 function Pelanggan() {
   const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
+ 
+  const [data, setData] = useState([]);
+  const filteredData = data.filter((item) => {
+  const cari = keyword.toLowerCase();
+
+  return (
+    item.kodePelanggan?.toLowerCase().includes(cari) ||
+    item.nama?.toLowerCase().includes(cari)
+  );
+});
 
   // ==========================
   // STATE
   // ==========================
   const [form, setForm] = useState({
+    kodePelanggan: "",
     nama: "",
     alamat: "",
     noHp: "",
     email: "",
     paketId: "",
+    status: "AKTIF",
   });
 
   const [formPaket, setFormPaket] = useState({
@@ -22,7 +35,7 @@ function Pelanggan() {
     harga: "",
   });
 
-  const [data, setData] = useState([]);
+  
   const [paket, setPaket] = useState([]);
   const [editId, setEditId] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -52,7 +65,7 @@ function Pelanggan() {
   };
 
   // ==========================
-  // HANDLE INPUT PELANGGAN
+  // HANDLE INPUT
   // ==========================
   const handleChange = (e) => {
     setForm({
@@ -91,6 +104,7 @@ function Pelanggan() {
       });
 
       setShowModal(false);
+
     } catch (err) {
       console.log(err);
       alert("Gagal menambah paket");
@@ -127,16 +141,19 @@ function Pelanggan() {
   };
 
   // ==========================
-  // SIMPAN / UPDATE PELANGGAN
+  // SIMPAN / UPDATE
   // ==========================
   const simpan = async () => {
     try {
+
       const payload = {
+        kodePelanggan: form.kodePelanggan,
         nama: form.nama,
         alamat: form.alamat,
         noHp: form.noHp,
         email: form.email,
         paketId: Number(form.paketId),
+        status: form.status,
       };
 
       if (editId) {
@@ -148,11 +165,13 @@ function Pelanggan() {
       }
 
       setForm({
+        kodePelanggan: "",
         nama: "",
         alamat: "",
         noHp: "",
         email: "",
         paketId: "",
+        status: "AKTIF",
       });
 
       setEditId(null);
@@ -160,8 +179,14 @@ function Pelanggan() {
       fetchData();
 
     } catch (err) {
+
       console.log(err);
-      alert("Gagal menyimpan data");
+      console.log(err.response?.data);
+
+      alert(
+        err.response?.data?.message ||
+        "Gagal menyimpan data"
+      );
     }
   };
 
@@ -169,24 +194,30 @@ function Pelanggan() {
   // EDIT
   // ==========================
   const editData = (item) => {
+
     setEditId(item.id);
 
     setForm({
+      kodePelanggan: item.kodePelanggan,
       nama: item.nama,
       alamat: item.alamat,
       noHp: item.noHp,
       email: item.email || "",
       paketId: item.paketId,
+      status: item.status,
     });
+
   };
 
   // ==========================
   // HAPUS PELANGGAN
   // ==========================
   const hapus = async (id) => {
+
     if (!window.confirm("Yakin ingin menghapus data?")) return;
 
     try {
+
       await api.delete(`/pelanggan/${id}`);
 
       alert("Data berhasil dihapus");
@@ -194,8 +225,10 @@ function Pelanggan() {
       fetchData();
 
     } catch (err) {
+
       console.log(err);
       alert("Gagal menghapus data");
+
     }
   };
 
@@ -212,237 +245,328 @@ function Pelanggan() {
   // ==========================
   return (
     <div>
-  {/* Judul */}
-  <div className="bg-primary text-white p-2 rounded mb-3">
-    <h2 className="mb-0">Data Pelanggan</h2>
-  </div>
 
-  {/* ====================== */}
-  {/* FORM */}
-  {/* ====================== */}
-  <div className="card shadow-sm mb-3">
-    <div className="card-body">
-
-      <div className="row g-2 align-items-end">
-
-        {/* Nama */}
-        <div className="col-md-3">
-          <label className="form-label">Nama</label>
-          <input
-            type="text"
-            name="nama"
-            value={form.nama}
-            onChange={handleChange}
-            className="form-control"
-            placeholder="Nama pelanggan"
-          />
-        </div>
-
-        {/* Alamat */}
-        <div className="col-md-4">
-          <label className="form-label">Alamat</label>
-          <input
-            type="text"
-            name="alamat"
-            value={form.alamat}
-            onChange={handleChange}
-            className="form-control"
-            placeholder="Alamat"
-          />
-        </div>
-
-        {/* No HP */}
-        <div className="col-md-2">
-          <label className="form-label">No HP</label>
-          <input
-            type="text"
-            name="noHp"
-            value={form.noHp}
-            onChange={handleChange}
-            className="form-control"
-            placeholder="08xxxxxxxxxx"
-          />
-        </div>
-
-        {/* Email */}
-        <div className="col-md-3">
-          <label className="form-label">Email</label>
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            className="form-control"
-            placeholder="email@gmail.com"
-          />
-        </div>
-
+      {/* Judul */}
+      <div className="bg-primary text-white p-2 rounded mb-3">
+        <h2 className="mb-0">
+          Data Pelanggan
+        </h2>
       </div>
 
-      <div className="row mt-3 align-items-end">
+      {/* ====================== */}
+      {/* FORM */}
+      {/* ====================== */}
+      <div className="card shadow-sm mb-1">
+        <div className="card-body">
 
-        {/* Paket */}
-        <div className="col-md-5">
+          <div className="row g-3">
 
-          <label className="form-label">
-            Pilih Paket
-          </label>
-
-          <div className="d-flex gap-2">
-
-            <select
-              className="form-select"
-              name="paketId"
-              value={form.paketId}
-              onChange={handleChange}
-            >
-
-              <option value="">
-                -- Pilih Paket --
-              </option>
-
-              {paket.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.id}
-                >
-                  {item.nama} - Rp.
-                  {Number(item.harga).toLocaleString("id-ID")}
-                </option>
-              ))}
-
-            </select>
-
-            {/* Tambah Paket */}
-            <button
-              type="button"
-              className="btn btn-primary"
-              title="Tambah Paket"
-              onClick={() => setShowModal(true)}
-            >
-              <i className="bi bi-plus-lg"></i>
-            </button>
-
-            {/* Hapus Paket */}
-            <button
-              type="button"
-              className="btn btn-danger"
-              title="Hapus Paket"
-              onClick={hapusPaket}
-            >
-              <i className="bi bi-trash"></i>
-            </button>
-
-          </div>
-
-        </div>
-
-        {/* Tombol */}
-        <div className="col-md-7 text-end">
-
-          <button
-            className="btn btn-success me-2"
-            onClick={simpan}
-          >
-            {editId ? "Update" : "Simpan"}
-          </button>
-
-          {editId && (
-
-            <button
-              className="btn btn-secondary"
-              onClick={() => {
-
-                setEditId(null);
-
-                setForm({
-                  nama: "",
-                  alamat: "",
-                  noHp: "",
-                  email: "",
-                  paketId: "",
-                });
-
-              }}
-            >
-              Batal
-            </button>
-
-          )}
-
-        </div>
-
-      </div>
-
-    </div>
+  {/* Kode Pelanggan */}
+  <div className="col-md">
+    <label className="form-label">Kode Pelanggan</label>
+    <input
+      type="text"
+      name="kodePelanggan"
+      value={form.kodePelanggan}
+      onChange={handleChange}
+      className="form-control"
+      placeholder="PLG001"
+      maxLength={10}
+    />
   </div>
 
- <div className="card shadow-sm">
-  <div className="card-body">
-    <div className="table-scroll">
-      <table className="table table-bordered table-hover align-middle">
-        <thead className="table-primary">
-          <tr>
-            <th width="60">No</th>
-            <th>Nama</th>
-            <th>Alamat</th>
-            <th>No HP</th>
-            <th>Email</th>
-            <th>Paket</th>
-            <th width="120">Aksi</th>
-          </tr>
-        </thead>
+           {/* Nama */}
+  <div className="col-md">
+    <label className="form-label">Nama</label>
+    <input
+      type="text"
+      name="nama"
+      value={form.nama}
+      onChange={handleChange}
+      className="form-control"
+      placeholder="Nama"
+      maxLength={30}
+    />
+  </div>
 
-        <tbody>
-  {data.length === 0 ? (
-    <tr>
-      <td colSpan="7" className="text-center">
-        Belum ada data
-      </td>
-    </tr>
-  ) : (
-    data.map((item, index) => (
-      <tr key={item.id}>
-        <td>{index + 1}</td>
-        <td>{item.nama}</td>
-        <td>{item.alamat}</td>
-        <td>{item.noHp}</td>
-        <td>{item.email}</td>
-        <td>{item.paket?.nama}</td>
+  {/* Alamat */}
+  <div className="col-md">
+    <label className="form-label">Alamat</label>
+    <input
+      type="text"
+      name="alamat"
+      value={form.alamat}
+      onChange={handleChange}
+      className="form-control"
+      placeholder="Alamat"
+      maxLength={40}
+    />
+  </div>
 
-        <td className="text-center">
-          <button
-            className="btn btn-warning btn-sm me-2"
-            onClick={() => editData(item)}
-          >
-            <i className="bi bi-pencil-square"></i>
-          </button>
+  {/* No HP */}
+  <div className="col-md">
+    <label className="form-label">No HP</label>
+    <input
+      type="text"
+      name="noHp"
+      value={form.noHp}
+      onChange={handleChange}
+      className="form-control"
+      placeholder="08xxxxxxxx"
+      maxLength={15}
+    />
+  </div>
 
-          <button
-            className="btn btn-danger btn-sm"
-            onClick={() => hapus(item.id)}
-          >
-            <i className="bi bi-trash-fill"></i>
-          </button>
-        </td>
-      </tr>
-    ))
-  )}
-</tbody>
-
-      </table>
-
-    </div>
-
+  {/* Email */}
+  <div className="col-md">
+    <label className="form-label">Email</label>
+    <input
+      type="email"
+      name="email"
+      value={form.email}
+      onChange={handleChange}
+      className="form-control"
+      placeholder="email@gmail.com"
+      maxLength={40}
+    />
   </div>
 
 </div>
 
-   {/* ====================== */}
+          {/* ====================== */}
+          {/* STATUS + PAKET */}
+          {/* ====================== */}
+
+          <div className="row mt-3 align-items-end">
+
+            {/* Status */}
+            <div className="col-md-2">
+              <label className="form-label">
+                Status
+              </label>
+
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                className="form-select"
+              >
+                <option value="AKTIF">
+                  AKTIF
+                </option>
+
+                <option value="TIDAK AKTIF">
+                  TIDAK AKTIF
+                </option>
+              </select>
+            </div>
+
+            {/* Paket + Tombol */}
+            <div className="col-md-10">
+
+              <label className="form-label">
+                Pilih Paket
+              </label>
+
+              <div className="d-flex flex-wrap align-items-center gap-2">
+
+                <select
+                  className="form-select"
+                  style={{ flex: 1 }}
+                  name="paketId"
+                  value={form.paketId}
+                  onChange={handleChange}
+                >
+                  <option value="">
+                    -- Pilih Paket --
+                  </option>
+
+                  {paket.map((item) => (
+                    <option
+                      key={item.id}
+                      value={item.id}
+                    >
+                      {item.nama} - Rp.{" "}
+                      {Number(item.harga).toLocaleString("id-ID")}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Tambah Paket */}
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  title="Tambah Paket"
+                  onClick={() => setShowModal(true)}
+                >
+                  <i className="bi bi-plus-lg"></i>
+                </button>
+
+                {/* Hapus Paket */}
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  title="Hapus Paket"
+                  onClick={hapusPaket}
+                >
+                  <i className="bi bi-trash"></i>
+                </button>
+
+                {/* Simpan */}
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={simpan}
+                >
+                  {editId ? "Update" : "Simpan"}
+                </button>
+
+                {/* Batal */}
+                {editId && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => {
+
+                      setEditId(null);
+
+                      setForm({
+                        kodePelanggan: "",
+                        nama: "",
+                        alamat: "",
+                        noHp: "",
+                        email: "",
+                        paketId: "",
+                        status: "AKTIF",
+                      });
+
+                    }}
+                  >
+                    Batal
+                  </button>
+                )}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+        <div className="row mb-1">
+          <div className="col-md-3">
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Cari Kode / Nama Pelanggan..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+            />
+          </div>
+        </div>
+
+      {/* ====================== */}
+      {/* TABEL PELANGGAN */}
+      {/* ====================== */}
+
+      <div className="card shadow-sm">
+  <div className="card-body">
+
+    <div className="table-scroll">
+      <table className="table table-bordered table-hover align-middle">
+
+              <thead className="table-primary">
+                <tr>
+                  <th width="60">No</th>
+                  <th>Nama</th>
+                  <th>Kode Pelanggan</th>
+                  <th>Alamat</th>
+                  <th>No HP</th>
+                  <th>Email</th>
+                  <th>Paket</th>
+                  <th>Status</th>
+                  <th width="120">Aksi</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {data.length === 0 ? (
+
+                  <tr>
+                    <td colSpan="9" className="text-center">
+                      Belum ada data
+                    </td>
+                  </tr>
+
+                ) : (
+
+                  filteredData.map((item, index) => (
+
+                    <tr key={item.id}>
+
+                      <td>{index + 1}</td>
+                      <td>{item.nama}</td>
+                      <td>{item.kodePelanggan}</td>
+                      <td>{item.alamat}</td>
+                      <td>{item.noHp}</td>
+                      <td>{item.email}</td>
+                      <td>{item.paket?.nama ?? "-"}</td>
+
+                      <td>
+                        {item.status === "AKTIF" ? (
+                          <span className="badge bg-success">
+                            AKTIF
+                          </span>
+                        ) : (
+                          <span className="badge bg-danger">
+                            TIDAK AKTIF
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="text-center">
+
+                        <button
+                          type="button"
+                          className="btn btn-warning btn-sm me-2"
+                          onClick={() => editData(item)}
+                        >
+                          <i className="bi bi-pencil-square"></i>
+                        </button>
+
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => hapus(item.id)}
+                        >
+                          <i className="bi bi-trash-fill"></i>
+                        </button>
+
+                      </td>
+
+                    </tr>
+
+                  ))
+
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+      </div>
+
+      {/* ====================== */}
       {/* MODAL TAMBAH PAKET */}
       {/* ====================== */}
 
-      {showModal && (
+        {showModal && (
         <>
           <div
             className="modal fade show"
@@ -452,6 +576,7 @@ function Pelanggan() {
             <div className="modal-dialog">
               <div className="modal-content">
 
+                {/* Header */}
                 <div className="modal-header bg-primary text-white">
                   <h5 className="modal-title">
                     Tambah Paket
@@ -464,9 +589,10 @@ function Pelanggan() {
                   ></button>
                 </div>
 
+                {/* Body */}
                 <div className="modal-body">
 
-                  <div className="mb-3">
+                  <div className="mb-1">
                     <label className="form-label">
                       Nama Paket
                     </label>
@@ -481,7 +607,7 @@ function Pelanggan() {
                     />
                   </div>
 
-                  <div className="mb-3">
+                  <div className="mb-1">
                     <label className="form-label">
                       Harga
                     </label>
@@ -498,9 +624,11 @@ function Pelanggan() {
 
                 </div>
 
+                {/* Footer */}
                 <div className="modal-footer">
 
                   <button
+                    type="button"
                     className="btn btn-secondary"
                     onClick={() => setShowModal(false)}
                   >
@@ -508,6 +636,7 @@ function Pelanggan() {
                   </button>
 
                   <button
+                    type="button"
                     className="btn btn-success"
                     onClick={simpanPaket}
                   >
@@ -520,7 +649,7 @@ function Pelanggan() {
             </div>
           </div>
 
-          {/* Background Modal */}
+          {/* Background */}
           <div
             className="modal-backdrop fade show"
             onClick={() => setShowModal(false)}

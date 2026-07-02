@@ -10,12 +10,14 @@ exports.create = async (req, res) => {
     if (!tagihanId || !jumlah) {
       return res.status(400).json({
         success: false,
-        message: "tagihanId dan jumlah wajib diisi",
+        message: "Tagihan dan jumlah wajib diisi",
       });
     }
 
     const tagihan = await prisma.tagihan.findUnique({
-      where: { id: Number(tagihanId) },
+      where: {
+        id: Number(tagihanId),
+      },
     });
 
     if (!tagihan) {
@@ -25,6 +27,14 @@ exports.create = async (req, res) => {
       });
     }
 
+    if (tagihan.status === "LUNAS") {
+      return res.status(400).json({
+        success: false,
+        message: "Tagihan sudah lunas",
+      });
+    }
+
+    // simpan pembayaran
     const pembayaran = await prisma.pembayaran.create({
       data: {
         tagihanId: Number(tagihanId),
@@ -33,20 +43,34 @@ exports.create = async (req, res) => {
       },
     });
 
-    // 🔥 FIX LOGIC LUNAS
-    if (Number(jumlah) >= Number(tagihan.total)) {
-      await prisma.tagihan.update({
-        where: { id: Number(tagihanId) },
-        data: {
-          status: "LUNAS",
-        },
-      });
-    }
+    // hitung total pembayaran
+    const totalBayar = await prisma.pembayaran.aggregate({
+      where: {
+        tagihanId: Number(tagihanId),
+      },
+      _sum: {
+        jumlah: true,
+      },
+    });
+
+    const sudahBayar = totalBayar._sum.jumlah || 0;
+
+    // update status tagihan
+    await prisma.tagihan.update({
+      where: {
+        id: Number(tagihanId),
+      },
+      data: {
+        status: sudahBayar >= tagihan.total ? "LUNAS" : "BELUM_LUNAS",
+      },
+    });
 
     return res.status(201).json({
       success: true,
       message: "Pembayaran berhasil",
       data: pembayaran,
+      totalPembayaran: sudahBayar,
+      sisa: Math.max(tagihan.total - sudahBayar, 0),
     });
 
   } catch (error) {
@@ -68,11 +92,17 @@ exports.getAll = async (req, res) => {
       include: {
         tagihan: {
           include: {
-            pelanggan: true,
+            pelanggan: {
+              include: {
+                paket: true,
+              },
+            },
           },
         },
       },
-      orderBy: { id: "asc" },
+      orderBy: {
+        tanggal: "desc",
+      },
     });
 
     return res.json({
@@ -89,30 +119,103 @@ exports.getAll = async (req, res) => {
 };
 
 // =============================
+// HISTORI PEMBAYARAN
+// =============================
+exports.histori = async (req, res) => {
+  try {
+    const enamBulanLalu = new Date();
+    enamBulanLalu.setMonth(enamBulanLalu.getMonth() - 6);
+
+    const data = await prisma.pembayaran.findMany({
+      where: {
+        tanggal: {
+          gte: enamBulanLalu,
+        },
+      },
+      include: {
+        tagihan: {
+          include: {
+            pelanggan: {
+              include: {
+                paket: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        tanggal: "desc",
+      },
+    });
+
+    return res.json({
+      success: true,
+      message: "Histori pembayaran 6 bulan terakhir",
+      data,
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// =============================
 // DELETE PEMBAYARAN
 // =============================
 exports.remove = async (req, res) => {
   try {
     const id = Number(req.params.id);
 
-    const cek = await prisma.pembayaran.findUnique({
+    const pembayaran = await prisma.pembayaran.findUnique({
       where: { id },
     });
 
-    if (!cek) {
+    if (!pembayaran) {
       return res.status(404).json({
         success: false,
         message: "Pembayaran tidak ditemukan",
       });
     }
 
+    const tagihan = await prisma.tagihan.findUnique({
+      where: {
+        id: pembayaran.tagihanId,
+      },
+    });
+
     await prisma.pembayaran.delete({
       where: { id },
     });
 
+    // hitung ulang total pembayaran
+    const totalBayar = await prisma.pembayaran.aggregate({
+      where: {
+        tagihanId: pembayaran.tagihanId,
+      },
+      _sum: {
+        jumlah: true,
+      },
+    });
+
+    const sudahBayar = totalBayar._sum.jumlah || 0;
+
+    await prisma.tagihan.update({
+      where: {
+        id: pembayaran.tagihanId,
+      },
+      data: {
+        status: sudahBayar >= tagihan.total ? "LUNAS" : "BELUM_LUNAS",
+      },
+    });
+
     return res.json({
       success: true,
-      message: "Pembayaran dihapus",
+      message: "Pembayaran berhasil dihapus",
     });
 
   } catch (error) {

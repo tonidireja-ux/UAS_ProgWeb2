@@ -15,7 +15,7 @@ function Sidebar() {
 
   return (
     <div
-      className="bg-dark text-white d-flex flex-column p-3"
+      className="bg-dark text-white d-flex flex-column p-1"
       style={{
         width: "250px",
         height: "100vh",
@@ -24,10 +24,10 @@ function Sidebar() {
       }}
     >
       {/* HEADER */}
-      <div className="text-center mb-4">
+      <div className="text-center mb-3">
         <i className="bi bi-router-fill text-info" style={{ fontSize: "55px" }}></i>
 
-        <h4 className="mt-2">WiFi Billing</h4>
+        <h4 className="mt-2">CiaWifi</h4>
 
         <small className="text-secondary">
           Internet Billing System
@@ -38,7 +38,7 @@ function Sidebar() {
       <div className="text-center mb-4">
         <i className="bi bi-person-circle fs-1"></i>
 
-        <h6 className="mt-2 mb-0">
+        <h6 className="mt-1 mb-0">
           {user?.nama || "Administrator"}
         </h6>
 
@@ -50,17 +50,30 @@ function Sidebar() {
       {/* MENU (INI YANG PENTING) */}
       <div className="flex-grow-1 overflow-auto">
 
+            <NavLink
+  to="/histori-pembayaran-global"
+  className={({ isActive }) =>
+    `d-block p-1 mb-1 rounded text-decoration-none ${
+      isActive ? "bg-primary text-white" : "text-white"
+    }`
+  }
+>
+  <i className="bi bi-clock-history me-1"></i>
+ Histori Bayar
+</NavLink>
+
+
         <NavLink to="/dashboard" className={({ isActive }) =>
-          `d-block p-2 mb-2 rounded text-decoration-none ${
+          `d-block p-1 mb-1 rounded text-decoration-none ${
             isActive ? "bg-primary text-white" : "text-white"
           }`
         }>
-          <i className="bi bi-speedometer2 me-2"></i>
+          <i className="bi bi-speedometer2 me-1"></i>
           Dashboard
         </NavLink>
 
         <NavLink to="/pelanggan" className={({ isActive }) =>
-          `d-block p-2 mb-2 rounded text-decoration-none ${
+          `d-block p-1 mb-1 rounded text-decoration-none ${
             isActive ? "bg-primary text-white" : "text-white"
           }`
         }>
@@ -69,25 +82,25 @@ function Sidebar() {
         </NavLink>
 
         <NavLink to="/tagihan" className={({ isActive }) =>
-          `d-block p-2 mb-2 rounded text-decoration-none ${
+          `d-block p-1 mb-1 rounded text-decoration-none ${
             isActive ? "bg-primary text-white" : "text-white"
           }`
         }>
-          <i className="bi bi-receipt me-2"></i>
+          <i className="bi bi-receipt me-1"></i>
           Tagihan
         </NavLink>
 
         <NavLink to="/pembayaran" className={({ isActive }) =>
-          `d-block p-2 mb-2 rounded text-decoration-none ${
+          `d-block p-1 mb-1 rounded text-decoration-none ${
             isActive ? "bg-primary text-white" : "text-white"
           }`
         }>
-          <i className="bi bi-cash-coin me-2"></i>
+          <i className="bi bi-cash-coin me-1"></i>
           Pembayaran
         </NavLink>
 
         <NavLink to="/user" className={({ isActive }) =>
-          `d-block p-2 mb-2 text-decoration-none ${
+          `d-block p-1 mb-1 text-decoration-none ${
             isActive ? "bg-primary text-white" : "text-white"
           }`
         }>

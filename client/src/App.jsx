@@ -9,6 +9,9 @@ import Pelanggan from "./pages/Pelanggan";
 import Tagihan from "./pages/Tagihan";
 import Pembayaran from "./pages/Pembayaran";
 import User from "./pages/User";   // <-- Tambahkan ini
+import CekTagihan from "./pages/CekTagihan";
+import HistoriPembayaran from "./pages/HistoriPembayaran";
+import HistoriPembayaranGlobal from "./pages/HistoriPembayaranGlobal";
 
 function MainLayout() {
   return (
@@ -17,6 +20,7 @@ function MainLayout() {
 
       <div className="container-fluid p-4">
         <Routes>
+         
           <Route
             path="/"
             element={
@@ -61,14 +65,42 @@ function MainLayout() {
               </ProtectedRoute>
             }
           />
+
+              <Route
+              path="/histori-pembayaran"
+              element={
+                <ProtectedRoute>
+                  <HistoriPembayaran />
+                </ProtectedRoute>
+              }
+              />
+              
+              <Route
+              path="/histori-pembayaran/:kode?"
+              element={
+                <ProtectedRoute>
+                  <HistoriPembayaran />
+                </ProtectedRoute>
+              }
+              />
+
+             <Route
+              path="/histori-pembayaran-global"
+              element={
+                <ProtectedRoute>
+                  <HistoriPembayaranGlobal     />
+                </ProtectedRoute>
+              }
+              />
+
           <Route
            path="/user"
-            element={
-            <ProtectedRoute>
+            element={<ProtectedRoute>
               <User />
                   </ProtectedRoute>
             }
           />
+          <Route path="/cek-tagihan" element={<CekTagihan />} />
         </Routes>
       </div>
     </div>

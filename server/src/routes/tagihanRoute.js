@@ -3,17 +3,17 @@ const router = express.Router();
 
 const tagihanController = require("../controllers/tagihanController");
 
-// Generate tagihan semua pelanggan
+// Generate tagihan untuk semua pelanggan
 router.post("/generate", tagihanController.generate);
-
-// Create tagihan satu pelanggan
-router.post("/", tagihanController.create);
 
 // Ambil semua tagihan
 router.get("/", tagihanController.getAll);
 
 // Ambil tagihan berdasarkan ID
 router.get("/:id", tagihanController.getById);
+
+// Buat tagihan baru
+router.post("/", tagihanController.create);
 
 // Update tagihan
 router.put("/:id", tagihanController.update);

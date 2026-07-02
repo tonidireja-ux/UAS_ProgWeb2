@@ -2,18 +2,10 @@ const prisma = require("../config/prisma");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-// =========================
 // REGISTER
-// =========================
 exports.register = async (req, res) => {
   try {
-
-    const {
-      nama,
-      username,
-      password,
-      role,
-    } = req.body;
+    const { nama, username, password, role } = req.body;
 
     if (!nama || !username || !password) {
       return res.status(400).json({
@@ -23,9 +15,7 @@ exports.register = async (req, res) => {
     }
 
     const cek = await prisma.user.findUnique({
-      where: {
-        username,
-      },
+      where: { username },
     });
 
     if (cek) {
@@ -42,42 +32,43 @@ exports.register = async (req, res) => {
         nama,
         username,
         password: hash,
-        role: role || "ADMIN",
+        role: role || "USER",
       },
     });
 
     res.status(201).json({
       success: true,
       message: "User berhasil dibuat",
-      data: user,
+      data: {
+        id: user.id,
+        nama: user.nama,
+        username: user.username,
+        role: user.role,
+      },
     });
 
   } catch (error) {
-
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Terjadi kesalahan server",
     });
-
   }
 };
 
-// =========================
 // LOGIN
-// =========================
 exports.login = async (req, res) => {
-
   try {
+    const { username, password } = req.body;
 
-    const {
-      username,
-      password,
-    } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Username dan password wajib diisi",
+      });
+    }
 
     const user = await prisma.user.findUnique({
-      where: {
-        username,
-      },
+      where: { username },
     });
 
     if (!user) {
@@ -87,10 +78,7 @@ exports.login = async (req, res) => {
       });
     }
 
-    const cocok = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const cocok = await bcrypt.compare(password, user.password);
 
     if (!cocok) {
       return res.status(400).json({
@@ -104,9 +92,9 @@ exports.login = async (req, res) => {
         id: user.id,
         role: user.role,
       },
-      "DATABAYAR_SECRET",
+      process.env.JWT_SECRET,
       {
-        expiresIn: "1d",
+        expiresIn: "24h",
       }
     );
 
@@ -122,12 +110,9 @@ exports.login = async (req, res) => {
     });
 
   } catch (error) {
-
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Terjadi kesalahan server",
     });
-
   }
-
 };

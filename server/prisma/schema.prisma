@@ -30,19 +30,17 @@ model Paket {
 }
 
 model Pelanggan {
-  id        Int    @id @default(autoincrement())
-  nama      String
-  alamat    String
-  noHp      String
-  email     String?
+  id             Int        @id @default(autoincrement())
+  kodePelanggan  String     @unique
+  nama           String
+  alamat         String
+  noHp           String
+  email          String?
+  paketId        Int
+  status         String     @default("AKTIF")
 
-  paketId   Int
-  paket     Paket @relation(fields: [paketId], references: [id])
-
-  status    String @default("aktif")
-  createdAt DateTime @default(now())
-
-  tagihan   Tagihan[]
+  paket          Paket      @relation(fields: [paketId], references: [id])
+  tagihan        Tagihan[]
 }
 
 model Tagihan {
@@ -63,15 +61,15 @@ model Tagihan {
 }
 
 model Pembayaran {
-  id         Int      @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
 
-  tagihanId  Int
-  tagihan    Tagihan  @relation(fields: [tagihanId], references: [id])
+  tagihanId    Int
+  tagihan      Tagihan  @relation(fields: [tagihanId], references: [id])
 
-  jumlah     Int
-  metode     String?
-  tanggal    DateTime @default(now())
+  jumlah       Int
+  metode       String?
+  tanggal      DateTime @default(now())
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

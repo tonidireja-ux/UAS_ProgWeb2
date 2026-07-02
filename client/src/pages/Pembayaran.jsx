@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../axios";
 
 function Pembayaran() {
+  const [histori, setHistori] = useState([]);
   const [tagihan, setTagihan] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -23,9 +24,24 @@ function Pembayaran() {
     }
   };
 
-  useEffect(() => {
-    fetchTagihan();
-  }, []);
+        useEffect(() => {
+        fetchTagihan();
+        fetchHistori();
+        }, []);
+
+// =========================
+// GET HISTORI PEMBAYARAN
+// =========================
+const fetchHistori = async () => {
+  try {
+    const res = await api.get("/pembayaran");
+
+    setHistori(res.data.data || []);
+
+  } catch (err) {
+    console.log(err);
+  }
+};
 
   // =========================
   // HANDLE INPUT
@@ -64,6 +80,7 @@ function Pembayaran() {
       });
 
       fetchTagihan();
+      fetchHistori();
 
     } catch (err) {
       console.log(err);
