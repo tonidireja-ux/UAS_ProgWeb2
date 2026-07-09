@@ -143,10 +143,9 @@ Sistem menyimpan histori pembayaran.
 Pelanggan dapat mengecek status tagihan melalui halaman Cek Tagihan.
 Pengembang
 
-Proyek ini dikembangkan sebagai tugas mata kuliah Pemrograman Web 2.
+Proyek ini dibuat untuk memenuhi Tugas UAS Mata Kuliah Pemrograman Web 2.
 
 Developer: Toni Direja
 
 Lisensi
-
-Proyek ini dibuat untuk keperluan pembelajaran dan pengembangan akademik.
+Universitas Teknologi Bandung (UTB) 2026
