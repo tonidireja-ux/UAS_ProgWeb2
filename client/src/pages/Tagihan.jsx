@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../axios";
 import "../styles/tagihan.css";
 
@@ -283,25 +284,31 @@ const handleGenerateSemua = async () => {
     }
   };
   return (
-    <div className="container-fluid">
+  <div
+    className="container-fluid"
+    style={{
+      height: "100vh",
+      overflow: "hidden",
+    }}
+  >
 
       {/* ==========================
           Judul
       ========================== */}
-      <div className="bg-primary text-white rounded p-3 mb-3">
-        <h2 className="mb-0">Data Tagihan</h2>
-      </div>
+      <div className="bg-primary text-white py-1 px-1 rounded mb-0">
+     <h2 className="mb-0 fs-6">Data Tagihan</h2>
+   </div>
 
       {/* ==========================
           Form
       ========================== */}
-      <div className="card shadow-sm mb-4">
+      <div className="card shadow-sm mb-1">
         <div className="card-body">
 
-          <div className="row g-3">
+          <div className="row g-1">
 
             {/* Pelanggan */}
-            <div className="col-md-4">
+            <div className="col-md-3">
               <label className="form-label">
                 Pelanggan
               </label>
@@ -394,7 +401,7 @@ const handleGenerateSemua = async () => {
                 Paket
               </label>
 
-              <div className="border rounded bg-light p-2">
+              <div className="border rounded bg-light p-1">
                 {paket || "Semua Paket"}
               </div>
             </div>
@@ -405,7 +412,7 @@ const handleGenerateSemua = async () => {
                 Total Tagihan
               </label>
 
-              <div className="border rounded bg-light p-2 fw-bold">
+              <div className="border rounded bg-light p-0 fw-bold">
                 {form.pelangganId
   ? formatRupiah(harga)
   : "Otomatis sesuai paket pelanggan"}
@@ -415,40 +422,42 @@ const handleGenerateSemua = async () => {
           </div>
 
           {/* Tombol */}
-<div className="d-flex justify-content-between align-items-center mt-4">
+<div className="d-flex justify-content-between align-items-center mt-1">
 
-  {/* Tombol Generate Semua */}
   <button
-    className="btn btn-primary"
-    onClick={handleGenerateSemua}
-    disabled={loading}
-  >
-    Generate Semua Tagihan
-  </button>
+  className="btn btn-primary btn-sm py-0 px-1"
+  style={{ height: "28px", lineHeight: "1" }}
+  onClick={handleGenerateSemua}
+  disabled={loading}
+>
+  Generate Semua
+</button>
 
-  <div className="d-flex gap-2">
-
-    <button
-      className={`btn ${
-        editId ? "btn-warning" : "btn-success"
-      }`}
-      onClick={handleSubmit}
-      disabled={loading}
-    >
-      {loading
-        ? "Memproses..."
-        : editId
-        ? "Update"
-        : "Simpan"}
-    </button>
+  <div className="d-flex gap-1">
 
     <button
-      className="btn btn-secondary"
-      onClick={resetForm}
-      disabled={loading}
-    >
-      Batal
-    </button>
+  className={`btn btn-sm py-0 px-1 ${
+    editId ? "btn-warning" : "btn-success"
+  }`}
+  style={{ height: "28px", lineHeight: "1" }}
+  onClick={handleSubmit}
+  disabled={loading}
+>
+  {loading
+    ? "Memproses..."
+    : editId
+    ? "Update"
+    : "Simpan"}
+</button>
+
+<button
+  className="btn btn-secondary btn-sm py-0 px-3"
+  style={{ height: "28px", lineHeight: "1" }}
+  onClick={resetForm}
+  disabled={loading}
+>
+  Batal
+</button>
 
   </div>
 
@@ -466,17 +475,11 @@ const handleGenerateSemua = async () => {
 <div className="card shadow-sm">
   <div className="card-body">
 
-    <h5 className="mb-3">Daftar Tagihan</h5>
+    <h5 className="mb-1">Daftar Tagihan</h5>
 
-    {/* WRAPPER SCROLL VERTICAL */}
-    <div
-      style={{
-        maxHeight: "500px",
-        overflowY: "auto",
-      }}
-    >
+    <div className="table-scroll">
 
-      <table className="table table-bordered table-hover align-middle mb-0">
+      <table className="table table-bordered table-hover ">
 
         <thead className="table-primary sticky-top">
           <tr>
@@ -551,8 +554,8 @@ const handleGenerateSemua = async () => {
 
   </div>
 </div>
+</div>
 
-    </div>
   );
 }
 

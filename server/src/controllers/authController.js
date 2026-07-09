@@ -67,6 +67,7 @@ exports.login = async (req, res) => {
       });
     }
 
+
     const user = await prisma.user.findUnique({
       where: { username },
     });
@@ -77,6 +78,8 @@ exports.login = async (req, res) => {
         message: "Username tidak ditemukan",
       });
     }
+
+
 
     const cocok = await bcrypt.compare(password, user.password);
 

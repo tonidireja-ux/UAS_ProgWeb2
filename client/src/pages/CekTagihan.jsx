@@ -24,7 +24,6 @@ function CekTagihan() {
       const res = await api.get(`/konsumen/${kodePelanggan}`);
 
       setHasil(res.data);
-
     } catch (error) {
       console.log(error);
       alert("Data pelanggan tidak ditemukan");
@@ -34,7 +33,9 @@ function CekTagihan() {
     }
   };
 
-  // reset form
+  // ==========================
+  // RESET
+  // ==========================
   const reset = () => {
     setKodePelanggan("");
     setHasil(null);
@@ -45,16 +46,31 @@ function CekTagihan() {
 
       <div className="card shadow">
 
-        <div className="card-header bg-primary text-white">
-          <h4 className="mb-0">Cek Tagihan Pelanggan</h4>
+        {/* Header */}
+        <div className="bg-primary text-white rounded-top p-3 d-flex justify-content-between align-items-center">
+          <h2 className="mb-0">
+            Cek Tagihan
+          </h2>
+
+          <button
+            className="btn btn-light btn-sm"
+            onClick={() => navigate("/login")}
+          >
+            <i className="bi bi-arrow-left me-1"></i>
+            Kembali
+          </button>
         </div>
 
+        {/* Body */}
         <div className="card-body">
 
-          {/* INPUT */}
-          <div className="row mb-3">
+          <div className="row g-2 align-items-end">
 
             <div className="col-md-8">
+              <label className="form-label">
+                Kode Pelanggan
+              </label>
+
               <input
                 type="text"
                 className="form-control"
@@ -70,7 +86,7 @@ function CekTagihan() {
                 onClick={cek}
                 disabled={loading}
               >
-                {loading ? "Loading..." : "CEK"}
+                {loading ? "Memproses..." : "Cek Tagihan"}
               </button>
             </div>
 
@@ -87,7 +103,7 @@ function CekTagihan() {
 
           {/* HASIL */}
           {hasil && (
-            <div className="card border-success mt-3">
+            <div className="card border-success mt-4">
 
               <div className="card-header bg-success text-white">
                 Informasi Pelanggan
@@ -100,7 +116,7 @@ function CekTagihan() {
                   <tbody>
 
                     <tr>
-                      <th>Kode Pelanggan</th>
+                      <th width="220">Kode Pelanggan</th>
                       <td>{hasil.pelanggan?.kodePelanggan}</td>
                     </tr>
 
@@ -128,7 +144,10 @@ function CekTagihan() {
                       <th>Total Tagihan</th>
                       <td>
                         <b className="text-danger">
-                          Rp {Number(hasil.totalTagihan || 0).toLocaleString("id-ID")}
+                          Rp{" "}
+                          {Number(
+                            hasil.totalTagihan || 0
+                          ).toLocaleString("id-ID")}
                         </b>
                       </td>
                     </tr>
@@ -137,16 +156,18 @@ function CekTagihan() {
 
                 </table>
 
-                {/* TAGIHAN LIST */}
+                {/* Daftar Tagihan */}
                 {hasil.tagihan && hasil.tagihan.length > 0 && (
                   <>
-                    <h5 className="mt-3">Daftar Tagihan</h5>
+                    <h5 className="mt-4">
+                      Daftar Tagihan
+                    </h5>
 
                     <table className="table table-striped table-bordered">
 
                       <thead className="table-dark">
                         <tr>
-                          <th>No</th>
+                          <th width="60">No</th>
                           <th>Bulan</th>
                           <th>Tahun</th>
                           <th>Total</th>
@@ -154,33 +175,38 @@ function CekTagihan() {
                       </thead>
 
                       <tbody>
+
                         {hasil.tagihan.map((item, index) => (
                           <tr key={item.id}>
                             <td>{index + 1}</td>
                             <td>{item.bulan}</td>
                             <td>{item.tahun}</td>
                             <td>
-                              Rp {Number(item.total || 0).toLocaleString("id-ID")}
+                              Rp{" "}
+                              {Number(item.total || 0).toLocaleString("id-ID")}
                             </td>
                           </tr>
                         ))}
+
                       </tbody>
 
                     </table>
                   </>
                 )}
 
-                {/* BUTTON */}
+                {/* Tombol */}
                 <div className="mt-4 d-flex gap-2">
 
-                    <button
+                  <button
                     className="btn btn-success"
                     onClick={() =>
-                        navigate(`/histori-pembayaran/${hasil.pelanggan.kodePelanggan}`)
+                      navigate(
+                        `/histori-pembayaran/${hasil.pelanggan.kodePelanggan}`
+                      )
                     }
-                    >
+                  >
                     Lihat Histori Pembayaran
-                    </button>
+                  </button>
 
                   <button
                     className="btn btn-primary"
@@ -192,10 +218,12 @@ function CekTagihan() {
                 </div>
 
               </div>
+
             </div>
           )}
 
         </div>
+
       </div>
 
     </div>

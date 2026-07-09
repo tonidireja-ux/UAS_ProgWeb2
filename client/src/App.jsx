@@ -8,19 +8,27 @@ import Dashboard from "./pages/Dashboard";
 import Pelanggan from "./pages/Pelanggan";
 import Tagihan from "./pages/Tagihan";
 import Pembayaran from "./pages/Pembayaran";
-import User from "./pages/User";   // <-- Tambahkan ini
+import User from "./pages/User";
 import CekTagihan from "./pages/CekTagihan";
 import HistoriPembayaran from "./pages/HistoriPembayaran";
 import HistoriPembayaranGlobal from "./pages/HistoriPembayaranGlobal";
 
 function MainLayout() {
   return (
-    <div className="d-flex">
+    <div className="d-flex vh-100 overflow-hidden">
+      {/* Sidebar */}
       <Sidebar />
 
-      <div className="container-fluid p-4">
+      {/* Area Konten */}
+      <div
+        className="container-fluid p-4"
+        style={{
+          flex: 1,
+          height: "100vh",
+          overflow: "hidden",
+        }}
+      >
         <Routes>
-         
           <Route
             path="/"
             element={
@@ -66,41 +74,39 @@ function MainLayout() {
             }
           />
 
-              <Route
-              path="/histori-pembayaran"
-              element={
-                <ProtectedRoute>
-                  <HistoriPembayaran />
-                </ProtectedRoute>
-              }
-              />
-              
-              <Route
-              path="/histori-pembayaran/:kode?"
-              element={
-                <ProtectedRoute>
-                  <HistoriPembayaran />
-                </ProtectedRoute>
-              }
-              />
-
-             <Route
-              path="/histori-pembayaran-global"
-              element={
-                <ProtectedRoute>
-                  <HistoriPembayaranGlobal     />
-                </ProtectedRoute>
-              }
-              />
-
           <Route
-           path="/user"
-            element={<ProtectedRoute>
-              <User />
-                  </ProtectedRoute>
+            path="/histori-pembayaran"
+            element={
+              <ProtectedRoute>
+                <HistoriPembayaran />
+              </ProtectedRoute>
             }
           />
-          <Route path="/cek-tagihan" element={<CekTagihan />} />
+
+          
+
+          <Route
+            path="/histori-pembayaran-global"
+            element={
+              <ProtectedRoute>
+                <HistoriPembayaranGlobal />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/user"
+            element={
+              <ProtectedRoute>
+                <User />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/cek-tagihan"
+            element={<CekTagihan />}
+          />
         </Routes>
       </div>
     </div>
@@ -110,8 +116,18 @@ function MainLayout() {
 export default function App() {
   return (
     <Routes>
+       {/* Tanpa Sidebar */}
       <Route path="/login" element={<Login />} />
+      <Route path="/cek-tagihan" element={<CekTagihan />} />
+
+      <Route
+        path="/histori-pembayaran/:kode?"
+        element={<HistoriPembayaran />}
+      />
+
+      {/* Dengan Sidebar */}
       <Route path="/*" element={<MainLayout />} />
+
     </Routes>
   );
 }

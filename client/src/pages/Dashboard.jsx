@@ -27,10 +27,29 @@ ChartJS.register(
 function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [bulan, setBulan] = useState(new Date().getMonth() + 1);
+  const [tahun, setTahun] = useState(new Date().getFullYear());
+
+    const daftarBulan = [
+      "Januari",
+      "Februari",
+      "Maret",
+      "April",
+      "Mei",
+      "Juni",
+      "Juli",
+      "Agustus",
+      "September",
+      "Oktober",
+      "November",
+      "Desember",
+    ];
 
   const fetchData = async () => {
     try {
-      const res = await api.get("/dashboard");
+      const res = await api.get(
+        `/dashboard?bulan=${bulan}&tahun=${tahun}`
+        );
       setData(res.data.data);
     } catch (err) {
       console.log(err);
@@ -40,8 +59,8 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+  fetchData();
+}, [bulan, tahun]);
 
   if (loading || !data) {
     return <div className="p-4">Loading dashboard...</div>;
@@ -79,7 +98,39 @@ function Dashboard() {
   return (
     <div className="container mt-3">
 
-      <h3 className="mb-4">📊 Dashboard Statistik</h3>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+
+  <h3 className="mb-0">📊 Dashboard Statistik</h3>
+
+  <div className="d-flex gap-2">
+
+    <select
+      className="form-select"
+      value={bulan}
+      onChange={(e) => setBulan(Number(e.target.value))}
+    >
+      {daftarBulan.map((item, index) => (
+        <option key={index} value={index + 1}>
+          {item}
+        </option>
+      ))}
+    </select>
+
+    <select
+      className="form-select"
+      value={tahun}
+      onChange={(e) => setTahun(Number(e.target.value))}
+    >
+      {[2025, 2026, 2027].map((th) => (
+        <option key={th} value={th}>
+          {th}
+        </option>
+      ))}
+    </select>
+
+  </div>
+
+</div>
 
       {/* ======================
           STAT CARDS

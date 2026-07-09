@@ -5,6 +5,12 @@ exports.getStats = async (req, res) => {
     const totalPelanggan = await prisma.pelanggan.count();
 
     const totalTagihan = await prisma.tagihan.count();
+    const bulan = Number(req.query.bulan) || (new Date().getMonth() + 1);
+    const tahun = Number(req.query.tahun) || new Date().getFullYear();
+
+    const tanggalAwal = new Date(tahun, bulan - 1, 1);
+
+    const tanggalAkhir = new Date(tahun, bulan, 1);
 
     const tagihanLunas = await prisma.tagihan.count({
       where: {
@@ -18,11 +24,17 @@ exports.getStats = async (req, res) => {
       },
     });
 
-    const totalPendapatan = await prisma.pembayaran.aggregate({
-      _sum: {
-        jumlah: true,
-      },
-    });
+          const totalPendapatan = await prisma.pembayaran.aggregate({
+        where: {
+          tanggal: {
+            gte: tanggalAwal,
+            lt: tanggalAkhir,
+          },
+        },
+        _sum: {
+          jumlah: true,
+        },
+      });
 
     res.json({
       success: true,

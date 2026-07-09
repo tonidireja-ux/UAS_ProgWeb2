@@ -1,27 +1,28 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../axios";
 
 function HistoriPembayaran() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { kode } = useParams();
 
-  
+  const { kode } = useParams();
+  const navigate = useNavigate();
+
   // ==========================
   // LOAD HISTORI PEMBAYARAN
   // ==========================
   const fetchData = async () => {
-  try {
-    const res = await api.get(`/konsumen/histori-pembayaran/${kode}`);
-    setData(res.data.data || []);
-  } catch (err) {
-    console.log(err);
-    setData([]);
-  } finally {
-    setLoading(false);
-  }
-};
+    try {
+      const res = await api.get(`/konsumen/histori-pembayaran/${kode}`);
+      setData(res.data.data || []);
+    } catch (err) {
+      console.log(err);
+      setData([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     fetchData();
@@ -31,10 +32,18 @@ function HistoriPembayaran() {
     <div className="container-fluid">
 
       {/* Header */}
-      <div className="bg-primary text-white rounded p-3 mb-3">
+      <div className="bg-primary text-white rounded p-3 mb-3 d-flex justify-content-between align-items-center">
         <h2 className="mb-0">
           Histori Pembayaran
         </h2>
+
+        <button
+          className="btn btn-light btn-sm"
+          onClick={() => navigate("/cek-tagihan")}
+        >
+          <i className="bi bi-arrow-left me-1"></i>
+          Kembali
+        </button>
       </div>
 
       {/* Card */}

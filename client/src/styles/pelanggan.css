@@ -56,9 +56,9 @@ body{
 }
 
 .table-scroll{
-    height:200px;
+    height:250px;
     overflow-y:scroll;
-    border:1px solid red;
+    border:1px solid rgb(221, 216, 216);
 }
 
 .table-scroll table {

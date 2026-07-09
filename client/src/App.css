@@ -17,6 +17,12 @@
   }
 }
 
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
 .hero {
   position: relative;
 
@@ -152,6 +158,7 @@
     }
   }
 }
+
 
 #spacer {
   height: 88px;
